@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tab Mood Sorter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 380px;
+            min-height: 400px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .stats-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .total-tabs {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .total-tabs .number {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .total-tabs .label {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .mood-breakdown {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .mood-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .mood-item:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .mood-item .emoji {
+            font-size: 20px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .mood-item .name {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .mood-item .count {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .work {
+            border-left: 4px solid #10b981;
+        }
+
+        .entertainment {
+            border-left: 4px solid #8b5cf6;
+        }
+
+        .news {
+            border-left: 4px solid #ef4444;
+        }
+
+        .shopping {
+            border-left: 4px solid #f59e0b;
+        }
+
+        .social {
+            border-left: 4px solid #3b82f6;
+        }
+
+        .education {
+            border-left: 4px solid #06b6d4;
+        }
+
+        .gaming {
+            border-left: 4px solid #eab308;
+        }
+
+        .stats-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stats-section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+            opacity: 0.9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .stat-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .stat-description {
+            font-size: 10px;
+            opacity: 0.7;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 2px;
+        }
+
+        .stat-item.memory {
+            border-left: 3px solid #f59e0b;
+        }
+
+        .stat-item.stale {
+            border-left: 3px solid #ef4444;
+        }
+
+        .stat-item.old {
+            border-left: 3px solid #8b5cf6;
+        }
+
+        .stat-item.uptime {
+            border-left: 3px solid #10b981;
+        }
+
+        .stats-summary {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .summary-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            flex: 1;
+        }
+
+        .summary-icon {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .summary-text {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .summary-label {
+            font-size: 9px;
+            opacity: 0.7;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 12px;
+            padding: 10px 15px;
+        }
+
+        .btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 14px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn.primary {
+            background: rgba(255, 255, 255, 0.9);
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .btn.primary:hover {
+            background: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 12px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-text {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fecaca;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .success {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #a7f3d0;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .success.show {
+            display: block;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎭 Tab Mood Sorter</h1>
+            <p>Organize your tabs by mood</p>
+        </div>
+
+        <div class="error" id="errorMessage"></div>
+        <div class="success" id="successMessage"></div>
+
+        <div class="stats-container">
+            <div class="total-tabs">
+                <div class="number" id="totalTabs">-</div>
+                <div class="label">Total Tabs</div>
+            </div>
+
+            <div class="mood-breakdown" id="moodBreakdown">
+                <div class="mood-item work">
+                    <span class="emoji">💼</span>
+                    <div class="name">Work</div>
+                    <div class="count" id="workCount">-</div>
+                </div>
+                <div class="mood-item entertainment">
+                    <span class="emoji">🎬</span>
+                    <div class="name">Entertainment</div>
+                    <div class="count" id="entertainmentCount">-</div>
+                </div>
+                <div class="mood-item news">
+                    <span class="emoji">📰</span>
+                    <div class="name">News</div>
+                    <div class="count" id="newsCount">-</div>
+                </div>
+                <div class="mood-item shopping">
+                    <span class="emoji">🛒</span>
+                    <div class="name">Shopping</div>
+                    <div class="count" id="shoppingCount">-</div>
+                </div>
+                <div class="mood-item social">
+                    <span class="emoji">👥</span>
+                    <div class="name">Social</div>
+                    <div class="count" id="socialCount">-</div>
+                </div>
+                <div class="mood-item education">
+                    <span class="emoji">🎓</span>
+                    <div class="name">Education</div>
+                    <div class="count" id="educationCount">-</div>
+                </div>
+                <div class="mood-item gaming">
+                    <span class="emoji">🎮</span>
+                    <div class="name">Gaming</div>
+                    <div class="count" id="gamingCount">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-section" id="statsSection">
+            <h3>📊 Tab Statistics</h3>
+            <div class="stats-grid">
+                <div class="stat-item memory">
+                    <div class="stat-value" id="totalMemory">-</div>
+                    <div class="stat-label">Total Memory</div>
+                    <div class="stat-description">Estimated RAM usage</div>
+                </div>
+                <div class="stat-item stale">
+                    <div class="stat-value" id="staleTabs">-</div>
+                    <div class="stat-label">Stale Tabs</div>
+                    <div class="stat-description">Inactive >30min</div>
+                </div>
+                <div class="stat-item old">
+                    <div class="stat-value" id="oldTabs">-</div>
+                    <div class="stat-label">Old Tabs</div>
+                    <div class="stat-description">Open >2hrs</div>
+                </div>
+                <div class="stat-item uptime">
+                    <div class="stat-value" id="uptime">-</div>
+                    <div class="stat-label">Session Time</div>
+                    <div class="stat-description">Extension uptime</div>
+                </div>
+            </div>
+
+            <div class="stats-summary" id="statsSummary">
+                <div class="summary-item">
+                    <span class="summary-icon">⚡</span>
+                    <span class="summary-text" id="memoryIntensiveTabs">0</span>
+                    <span class="summary-label">Memory Intensive</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-icon">⭐</span>
+                    <span class="summary-text" id="highPriorityTabs">0</span>
+                    <span class="summary-label">High Priority</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-icon">📈</span>
+                    <span class="summary-text" id="averageMemory">0</span>
+                    <span class="summary-label">Avg Memory/Tab</span>
+                </div>
+            </div>
+
+            <button class="btn secondary" id="detailedStatsBtn">📈 View Detailed Analytics</button>
+          <button class="btn secondary" id="refreshStatsBtn">🔄 Refresh Statistics</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div class="loading-text">Analyzing your tabs...</div>
+        </div>
+
+        <div class="actions" id="actions">
+            <button class="btn primary" id="analyzeBtn">🔮 Re-Sort Tabs by Mood</button>
+            <button class="btn" id="refreshBtn">🔄 Refresh Stats</button>
+            <button class="btn" id="clearBtn">🗑️ Clear Groups</button>
+        </div>
+
+        <div class="footer">
+            <p>Powered by AI mood detection</p>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+
+</html>
